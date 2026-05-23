@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตารางวัคซีนเด็กไทย 2569 — Interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --birth: #ef4444;
+  --infant: #f97316;
+  --toddler: #22c55e;
+  --school: #3b82f6;
+  --adolescent: #a855f7;
+  --supplement: #64748b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --radius: 16px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.08);
+}
+body {
+  font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+/* Header */
+.header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  color: white;
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 50%, rgba(59,130,246,.08) 0%, transparent 50%),
+              radial-gradient(circle at 70% 50%, rgba(168,85,247,.08) 0%, transparent 50%);
+  animation: bgShift 20s ease-in-out infinite;
+}
+@keyframes bgShift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2%, -2%); }
+}
+.header-content { position: relative; z-index: 1; }
+.header h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.header p {
+  color: #94a3b8;
+  font-size: clamp(.8rem, 2vw, .95rem);
+  margin-top: .3rem;
+}
+.header .badge {
+  display: inline-block;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 100px;
+  padding: .25rem .75rem;
+  font-size: .7rem;
+  color: #cbd5e1;
+  margin-top: .6rem;
+}
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: .5rem;
+  padding: 1rem 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab {
+  flex-shrink: 0;
+  padding: .45rem 1.1rem;
+  border-radius: 100px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+  color: var(--text-muted);
+}
+.tab:hover { border-color: #94a3b8; color: var(--text); }
+.tab.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: white;
+}
+/* Container */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+}
+/* Timeline View */
+.timeline { display: none; }
+.timeline.active { display: block; }
+
+.age-band {
+  margin-bottom: 2rem;
+}
+.age-band-header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.age-band-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.age-band-title {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.age-band-sub {
+  font-size: .8rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.vaccine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: .75rem;
+}
+.vaccine-card {
+  background: var(--card);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: .85rem 1rem;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.vaccine-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 4px 0 0 4px;
+}
+.vaccine-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: transparent;
+}
+.vaccine-card .name {
+  font-size: .85rem;
+  font-weight: 600;
+}
+.vaccine-card .detail {
+  font-size: .72rem;
+  color: var(--text-muted);
+  margin-top: .2rem;
+}
+.vaccine-card .age-tag {
+  display: inline-block;
+  font-size: .65rem;
+  padding: .1rem .5rem;
+  border-radius: 100px;
+  background: #f1f5f9;
+  color: var(--text-muted);
+  margin-top: .4rem;
+  font-weight: 500;
+}
+/* Colors for bands & cards */
+.band-birth .age-band-dot { background: var(--birth); }
+.band-birth .vaccine-card::before { background: var(--birth); }
+.band-birth .vaccine-card:hover { box-shadow: 0 8px 25px rgba(239,68,68,.15); }
+
+.band-infant .age-band-dot { background: var(--infant); }
+.band-infant .vaccine-card::before { background: var(--infant); }
+.band-infant .vaccine-card:hover { box-shadow: 0 8px 25px rgba(249,115,22,.15); }
+
+.band-toddler .age-band-dot { background: var(--toddler); }
+.band-toddler .vaccine-card::before { background: var(--toddler); }
+.band-toddler .vaccine-card:hover { box-shadow: 0 8px 25px rgba(34,197,94,.15); }
+
+.band-school .age-band-dot { background: var(--school); }
+.band-school .vaccine-card::before { background: var(--school); }
+.band-school .vaccine-card:hover { box-shadow: 0 8px 25px rgba(59,130,246,.15); }
+
+.band-adolescent .age-band-dot { background: var(--adolescent); }
+.band-adolescent .vaccine-card::before { background: var(--adolescent); }
+.band-adolescent .vaccine-card:hover { box-shadow: 0 8px 25px rgba(168,85,247,.15); }
+
+.band-supplement .age-band-dot { background: var(--supplement); }
+.band-supplement .vaccine-card::before { background: var(--supplement); }
+.band-supplement .vaccine-card:hover { box-shadow: 0 8px 25px rgba(100,116,139,.15); }
+/* Table View */
+.table-view { display: none; }
+.table-view.active { display: block; overflow-x: auto; }
+.table-view table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .82rem;
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.table-view th {
+  background: #0f172a;
+  color: white;
+  font-weight: 600;
+  padding: .7rem .6rem;
+  text-align: center;
+  font-size: .75rem;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+.table-view th:first-child {
+  text-align: left;
+  padding-left: 1rem;
+  min-width: 100px;
+}
+.table-view td {
+  padding: .55rem .4rem;
+  text-align: center;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: .72rem;
+}
+.table-view td:first-child {
+  text-align: left;
+  padding-left: 1rem;
+  font-weight: 500;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.table-view tr:hover td { background: #f8fafc; }
+.table-view .dot {
+  display: inline-block;
+  width: 26px; height: 26px;
+  line-height: 26px;
+  border-radius: 50%;
+  font-size: .6rem;
+  font-weight: 700;
+}
+.table-view .dot-essential { background: #dcfce7; color: #15803d; }
+.table-view .dot-booster { background: #fef3c7; color: #92400e; }
+.table-view .dot-seasonal { background: #dbeafe; color: #1e40af; }
+.table-view .dot-school { background: #f3e8ff; color: #6b21a8; }
+/* Red Flags Section */
+.red-flags {
+  margin-top: 2.5rem;
+  display: none;
+}
+.red-flags.active { display: block; }
+.red-flags h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.red-flags h2::before {
+  content: '⚠️';
+  font-size: 1.2rem;
+}
+.flag-grid {
+  display: grid;
+  gap: .6rem;
+}
+.flag-item {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: .75rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  font-size: .82rem;
+}
+.flag-item .icon { flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
+.flag-item strong { color: #991b1b; }
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: white;
+  border-radius: 20px;
+  padding: 0;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 25px 50px rgba(0,0,0,.2);
+  animation: modalIn .3s ease;
+  overflow: hidden;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-head {
+  padding: 1.25rem 1.5rem;
+  color: white;
+}
+.modal-head h3 { font-size: 1.1rem; font-weight: 700; }
+.modal-head p { font-size: .8rem; opacity: .8; margin-top: .15rem; }
+.modal-body { padding: 1.25rem 1.5rem 1.5rem; }
+.modal-body .row {
+  display: flex;
+  justify-content: space-between;
+  padding: .5rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: .85rem;
+}
+.modal-body .row:last-child { border-bottom: none; }
+.modal-body .label { color: var(--text-muted); }
+.modal-body .value { font-weight: 600; text-align: right; }
+.modal-close {
+  display: block;
+  width: 100%;
+  padding: .8rem;
+  background: #f8fafc;
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  color: var(--text-muted);
+}
+.modal-close:hover { background: #f1f5f9; color: var(--text); }
+/* Legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: 1rem 0 .5rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .72rem;
+  color: var(--text-muted);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+/* Responsive */
+@media (max-width: 640px) {
+  .vaccine-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .tabs { padding: .75rem 1rem; }
+  .container { padding: 0 1rem 2rem; }
+  .header { padding: 1.5rem 1rem 1.25rem; }
+}
+/* Print */
+@media print {
+  .header { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .dot-essential, .dot-booster, .dot-seasonal, .dot-school { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-content">
+    <h1>💉 ตารางวัคซีนเด็กไทย 2569</h1>
+    <p>สมาคมโรคติดเชื้อในเด็กแห่งประเทศไทย (PIDST) · ฉบับวันที่ 3 กุมภาพันธ์ 2569</p>
+    <span class="badge">คลิกที่วัคซีนเพื่อดูรายละเอียด</span>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" data-view="timeline">📊 Timeline</button>
+  <button class="tab" data-view="table">📋 ตาราง</button>
+  <button class="tab" data-view="flags">⚠️ ER Red Flags</button>
+</div>
+
+<div class="container">
+
+<!-- Timeline View -->
+<div class="timeline active" id="view-timeline">
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot" style="background:var(--birth)"></span>แรกเกิด</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--infant)"></span>ทารก (1-12m)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--toddler)"></span>วัยเตาะแตะ (18m-5y)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--school)"></span>วัยเรียน (6-7y)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--adolescent)"></span>วัยรุ่น (11-12y)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--supplement)"></span>วัคซีนเสริม</div>
+  </div>
+
+  <div class="age-band band-birth">
+    <div class="age-band-header">
+      <span class="age-band-dot"></span>
+      <span class="age-band-title">แรกเกิด</span>
+      <span class="age-band-sub">Day 0</span>
+    </div>
+    <div class="vaccine-grid">
+      <div class="vaccine-card" data-vaccine="bcg" onclick="showModal('bcg')">
+        <div class="name">BCG</div>
+        <div class="detail">วัณโรค</div>
+        <span class="age-tag">แรกเกิด</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hb1" onclick="showModal('hb1')">
+        <div class="name">HB₁</div>
+        <div class="detail">ไวรัสตับอักเสบบี</div>
+        <span class="age-tag">แรกเกิด</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="age-band band-infant">
+    <div class="age-band-header">
+      <span class="age-band-dot"></span>
+      <span class="age-band-title">ทารก</span>
+      <span class="age-band-sub">1 เดือน – 12 เดือน</span>
+    </div>
+    <div class="vaccine-grid">
+      <div class="vaccine-card" data-vaccine="hb2" onclick="showModal('hb2')">
+        <div class="name">HB₂</div>
+        <div class="detail">ไวรัสตับอักเสบบี ครั้งที่ 2</div>
+        <span class="age-tag">1 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="dtwp1" onclick="showModal('dtwp1')">
+        <div class="name">DTwP₁</div>
+        <div class="detail">คอตีบ-บาดทะยัก-ไอกรน</div>
+        <span class="age-tag">2 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hib1" onclick="showModal('hib1')">
+        <div class="name">Hib₁</div>
+        <div class="detail">ฮิบ (เยื่อหุ้มสมองอักเสบ)</div>
+        <span class="age-tag">2 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="ipv1" onclick="showModal('ipv1')">
+        <div class="name">IPV₁</div>
+        <div class="detail">โปลิโอ (ฉีด)</div>
+        <span class="age-tag">2 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="rota1" onclick="showModal('rota1')">
+        <div class="name">Rota₁</div>
+        <div class="detail">โรตาไวรัส (เริ่มก่อน 8m)</div>
+        <span class="age-tag">2 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="dtwp2" onclick="showModal('dtwp2')">
+        <div class="name">DTwP₂</div>
+        <div class="detail">คอตีบ-บาดทะยัก-ไอกรน</div>
+        <span class="age-tag">4 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hib2" onclick="showModal('hib2')">
+        <div class="name">Hib₂</div>
+        <div class="detail">ฮิบ</div>
+        <span class="age-tag">4 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="ipv2" onclick="showModal('ipv2')">
+        <div class="name">IPV₂</div>
+        <div class="detail">โปลิโอ (ฉีด)</div>
+        <span class="age-tag">4 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="rota2" onclick="showModal('rota2')">
+        <div class="name">Rota₂</div>
+        <div class="detail">โรตาไวรัส</div>
+        <span class="age-tag">4 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hb3" onclick="showModal('hb3')">
+        <div class="name">HB₃</div>
+        <div class="detail">ไวรัสตับอักเสบบี ครั้งที่ 3</div>
+        <span class="age-tag">6 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="dtwp3" onclick="showModal('dtwp3')">
+        <div class="name">DTwP₃</div>
+        <div class="detail">คอตีบ-บาดทะยัก-ไอกรน</div>
+        <span class="age-tag">6 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hib3" onclick="showModal('hib3')">
+        <div class="name">Hib₃</div>
+        <div class="detail">ฮิบ</div>
+        <span class="age-tag">6 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="ipv3" onclick="showModal('ipv3')">
+        <div class="name">IPV₃</div>
+        <div class="detail">โปลิโอ (ฉีด)</div>
+        <span class="age-tag">6 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="rota3" onclick="showModal('rota3')">
+        <div class="name">Rota₃</div>
+        <div class="detail">โรตาไวรัส (RV5 เท่านั้น)</div>
+        <span class="age-tag">6 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="flu1" onclick="showModal('flu1')">
+        <div class="name">ไข้หวัดใหญ่</div>
+        <div class="detail">เริ่มเข็มแรก ≥6 เดือน</div>
+        <span class="age-tag">6-12m · ทุกปี</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="mmr1" onclick="showModal('mmr1')">
+        <div class="name">MMR₁</div>
+        <div class="detail">หัด-คางทูม-หัดเยอรมัน</div>
+        <span class="age-tag">9-12 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="je1" onclick="showModal('je1')">
+        <div class="name">JE₁</div>
+        <div class="detail">ไข้สมองอักเสบ (ชนิดมีชีวิต)</div>
+        <span class="age-tag">9-12 เดือน</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="age-band band-toddler">
+    <div class="age-band-header">
+      <span class="age-band-dot"></span>
+      <span class="age-band-title">วัยเตาะแตะ</span>
+      <span class="age-band-sub">18 เดือน – 5 ปี</span>
+    </div>
+    <div class="vaccine-grid">
+      <div class="vaccine-card" data-vaccine="dtwp4" onclick="showModal('dtwp4')">
+        <div class="name">DTwP₄</div>
+        <div class="detail">กระตุ้น ครั้งที่ 4</div>
+        <span class="age-tag">18 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hib4" onclick="showModal('hib4')">
+        <div class="name">Hib₄</div>
+        <div class="detail">กระตุ้น</div>
+        <span class="age-tag">18 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="ipv4" onclick="showModal('ipv4')">
+        <div class="name">IPV₄</div>
+        <div class="detail">กระตุ้น</div>
+        <span class="age-tag">18 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="mmr2" onclick="showModal('mmr2')">
+        <div class="name">MMR₂</div>
+        <div class="detail">กระตุ้นครั้งที่ 2</div>
+        <span class="age-tag">18 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="je2" onclick="showModal('je2')">
+        <div class="name">JE₂</div>
+        <div class="detail">ไข้สมองอักเสบ ครั้งที่ 2</div>
+        <span class="age-tag">18 เดือน</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="dtwp5" onclick="showModal('dtwp5')">
+        <div class="name">DTwP₅</div>
+        <div class="detail">กระตุ้นครั้งที่ 5</div>
+        <span class="age-tag">4-5 ปี</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="opv" onclick="showModal('opv')">
+        <div class="name">OPV</div>
+        <div class="detail">โปลิโอ (ชนิดกิน)</div>
+        <span class="age-tag">4-5 ปี</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="age-band band-school">
+    <div class="age-band-header">
+      <span class="age-band-dot"></span>
+      <span class="age-band-title">วัยเรียน</span>
+      <span class="age-band-sub">6-7 ปี</span>
+    </div>
+    <div class="vaccine-grid">
+      <div class="vaccine-card" data-vaccine="mmr3" onclick="showModal('mmr3')">
+        <div class="name">MMR₃</div>
+        <div class="detail">กระตุ้นก่อนเข้าเรียน</div>
+        <span class="age-tag">6-7 ปี</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="age-band band-adolescent">
+    <div class="age-band-header">
+      <span class="age-band-dot"></span>
+      <span class="age-band-title">วัยรุ่น</span>
+      <span class="age-band-sub">11-12 ปี</span>
+    </div>
+    <div class="vaccine-grid">
+      <div class="vaccine-card" data-vaccine="hpv" onclick="showModal('hpv')">
+        <div class="name">HPV</div>
+        <div class="detail">มะเร็งปากมดลูก (หญิง ป.5)</div>
+        <span class="age-tag">11-12 ปี · 2 เข็ม</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="tdap" onclick="showModal('tdap')">
+        <div class="name">Tdap</div>
+        <div class="detail">คอตีบ-บาดทะยัก-ไอกรน กระตุ้น</div>
+        <span class="age-tag">11-12 ปี</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="age-band band-supplement">
+    <div class="age-band-header">
+      <span class="age-band-dot"></span>
+      <span class="age-band-title">วัคซีนเสริม / ตามความเสี่ยง</span>
+      <span class="age-band-sub">เพิ่มเติมขึ้นอยู่กับปัจจัยเสี่ยง</span>
+    </div>
+    <div class="vaccine-grid">
+      <div class="vaccine-card" data-vaccine="pcv" onclick="showModal('pcv')">
+        <div class="name">PCV</div>
+        <div class="detail">นิวโมคอคคัส</div>
+        <span class="age-tag">2, 4, 6, 12-15m</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="vzv" onclick="showModal('vzv')">
+        <div class="name">VZV</div>
+        <div class="detail">อีสุกอีใส</div>
+        <span class="age-tag">12-15m + 4-6y</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="hav" onclick="showModal('hav')">
+        <div class="name">HAV</div>
+        <div class="detail">ไวรัสตับอักเสบเอ</div>
+        <span class="age-tag">≥12m · 2 เข็ม</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="dengue" onclick="showModal('dengue')">
+        <div class="name">🦟 Dengue</div>
+        <div class="detail">⚠️ ห้ามใน seronegative</div>
+        <span class="age-tag">9-16y · 2 เข็ม</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="ev71" onclick="showModal('ev71')">
+        <div class="name">EV71</div>
+        <div class="detail">มือเท้าปาก (Enterovirus 71)</div>
+        <span class="age-tag">2m-71m · 2 เข็ม</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="rabies" onclick="showModal('rabies')">
+        <div class="name">Rabies PrEP</div>
+        <div class="detail">ป้องกันก่อนสัมผัส</div>
+        <span class="age-tag">≥1y · 2 เข็ม (ID)</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="menb" onclick="showModal('menb')">
+        <div class="name">MenB</div>
+        <div class="detail">เยื่อหุ้มสมองอักเสบ B</div>
+        <span class="age-tag">≥2m · 2-3 เข็ม</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="rsv" onclick="showModal('rsv')">
+        <div class="name">RSV</div>
+        <div class="detail">Nirsevimab (Beyfortus)</div>
+        <span class="age-tag">&lt;1y high risk · 1 dose</span>
+      </div>
+      <div class="vaccine-card" data-vaccine="covid" onclick="showModal('covid')">
+        <div class="name">COVID-19</div>
+        <div class="detail">ตามแนวทาง กรมควบคุมโรค</div>
+        <span class="age-tag">≥6m</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Table View -->
+<div class="table-view" id="view-table">
+  <table>
+    <thead>
+      <tr>
+        <th>วัคซีน</th>
+        <th>แรกเกิด</th>
+        <th>1m</th>
+        <th>2m</th>
+        <th>4m</th>
+        <th>6m</th>
+        <th>9-12m</th>
+        <th>18m</th>
+        <th>4-5y</th>
+        <th>6-7y</th>
+        <th>11-12y</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>BCG</td><td><span class="dot dot-essential">1</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>HBV</td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-essential">2</span></td><td></td><td></td><td><span class="dot dot-essential">3</span></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>DTwP</td><td></td><td></td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-essential">2</span></td><td><span class="dot dot-essential">3</span></td><td></td><td><span class="dot dot-booster">4</span></td><td><span class="dot dot-booster">5</span></td><td></td><td></td></tr>
+      <tr><td>Hib</td><td></td><td></td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-essential">2</span></td><td><span class="dot dot-essential">3</span></td><td></td><td><span class="dot dot-booster">4</span></td><td></td><td></td><td></td></tr>
+      <tr><td>IPV</td><td></td><td></td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-essential">2</span></td><td><span class="dot dot-essential">3</span></td><td></td><td><span class="dot dot-booster">4</span></td><td></td><td></td><td></td></tr>
+      <tr><td>OPV</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="dot dot-booster">🟡</span></td><td></td><td></td></tr>
+      <tr><td>Rota</td><td></td><td></td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-essential">2</span></td><td><span class="dot dot-essential">3*</span></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>MMR</td><td></td><td></td><td></td><td></td><td></td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-booster">2</span></td><td></td><td><span class="dot dot-school">3</span></td><td></td></tr>
+      <tr><td>JE (live)</td><td></td><td></td><td></td><td></td><td></td><td><span class="dot dot-essential">1</span></td><td><span class="dot dot-booster">2</span></td><td></td><td></td><td></td></tr>
+      <tr><td>Flu</td><td></td><td></td><td></td><td></td><td></td><td><span class="dot dot-seasonal">→</span></td><td colspan="3" style="font-size:.7rem;color:#1e40af;font-weight:500">ทุกปี ตั้งแต่ 6m</td><td></td></tr>
+      <tr><td>HPV</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="dot dot-school">2</span></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:.72rem;color:var(--text-muted);margin-top:.5rem">
+    🟢 = primary series &nbsp; 🟡 = booster &nbsp; 🔵 = seasonal &nbsp; 🟣 = school program<br>
+    *Rota₃ = เฉพาะ RV5 (RotaTeq)
+  </p>
+</div>
+
+<!-- Red Flags View -->
+<div class="red-flags" id="view-flags">
+  <h2>ER Red Flags</h2>
+  <div class="flag-grid">
+    <div class="flag-item">
+      <span class="icon">🦟</span>
+      <div><strong>Dengue vaccine</strong> — <strong>ห้าม</strong> ใน seronegative recipients เสี่ยง ADE (antibody-dependent enhancement)</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">💉</span>
+      <div><strong>Flu vaccine <9y first dose</strong> — ต้อง <strong>2 doses</strong> ห่างกัน 1 เดือน, ไม่ใช่เข็มเดียว</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">🔄</span>
+      <div><strong>Rota vaccine</strong> — ต้อง <strong>เริ่มก่อนอายุ 8 เดือน</strong> ถ้า เกิน 8m → ห้ามเริ่ม (เสี่ยง intussusception)</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">🤰</span>
+      <div><strong>Tdap ทุกตั้งครรภ์</strong> — ต้องให้ทุกครรภ์ที่ 27-36 wk ไม่ว่าครั้งก่อนนานแค่ไหน</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">👶</span>
+      <div><strong>BCG scar absent ≠ unvaccinated</strong> — ต้องตรวจ IGRA/PPD ก่อนให้ BCG ในเด็ก >1y</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">⚠️</span>
+      <div><strong>Rota shed</strong> — immunocompromised contacts (NICU sibling) → ต้องปรึกษาก่อน</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">🩺</span>
+      <div><strong>DTaP ≠ DTwP</strong> — DTaP (acellular) ใช้ใน encephalopathy / uncontrolled seizure hx</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">🦴</span>
+      <div><strong>MMR ใน outbreak</strong> — ให้ได้ตั้งแต่ 6m แต่ <strong>ยังต้องกระตุ้นอีก 2 เข็ม</strong> หลัง 12m</div>
+    </div>
+    <div class="flag-item">
+      <span class="icon">🐶</span>
+      <div><strong>Rabies + unimmunized child</strong> — ต้องให้ทั้ง Rabies IG + vaccine + tetanus assessment</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head" id="modalHead">
+      <h3 id="modalTitle">-</h3>
+      <p id="modalSub">-</p>
+    </div>
+    <div class="modal-body" id="modalBody">
+    </div>
+    <button class="modal-close" onclick="closeModal()">ปิด</button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  bcg: { name: 'BCG', sub: 'วัณโรค', color: 'var(--birth)', detail: [
+    ['ประเภท', 'วัคซีนเชื้อเป็น (Live attenuated)'],
+    ['วิธีให้', 'Intradermal (ID)'],
+    ['จำนวน', '1 เข็ม ที่แรกเกิด'],
+    ['ข้อห้าม', 'HIV symptomatic / immunodeficiency'],
+    ['Catch-up', '>1y → ต้อง IGRA/PPD ก่อน'],
+    ['Note', 'ไม่มีแผลเป็น ≠ ไม่ได้ฉีด (30% ไม่เกิด scar)']
+  ]},
+  hb1: { name: 'HBV เข็มที่ 1', sub: 'ไวรัสตับอักเสบบี', color: 'var(--birth)', detail: [
+    ['ประเภท', 'วัคซีนเชื้อตาย (Recombinant)'],
+    ['วิธีให้', 'IM กล้ามเนื้อ'],
+    ['จำนวน', '3 เข็ม: Birth → 1m → 6m'],
+    ['HBIG', 'แม่ HBsAg+ → ให้ HBIG ร่วมกับ HB ภายใน 12 ชม.'],
+    ['ข้อห้าม', 'น้ำหนัก <2,000g (delay จนกว่า 2,000g หรือ 1m)']
+  ]},
+  hb2: { name: 'HBV เข็มที่ 2', sub: 'ไวรัสตับอักเสบบี', color: 'var(--infant)', detail: [
+    ['อายุ', '1 เดือน'],
+    ['Interval', 'ห่างจาก HB₁ อย่างน้อย 4 สัปดาห์'],
+    ['Catch-up', 'ให้ได้ทุกเมื่อ, minimum interval 4wk']
+  ]},
+  hb3: { name: 'HBV เข็มที่ 3', sub: 'ไวรัสตับอักเสบบี', color: 'var(--infant)', detail: [
+    ['อายุ', '6 เดือน'],
+    ['Interval', 'ห่างจาก HB₂ อย่างน้อย 8 สัปดาห์'],
+    ['Minimum age', '≥24 สัปดาห์ (ไม่ควรให้ก่อน)']
+  ]},
+  dtwp1: { name: 'DTwP เข็มที่ 1', sub: 'คอตีบ-บาดทะยัก-ไอกรน (whole cell)', color: 'var(--infant)', detail: [
+    ['อายุ', '2 เดือน'],
+    ['ประเภท', 'วัคซีนเชื้อตาย'],
+    ['DTaP', 'ใช้ DTaP (acellular) แทนได้ใน encephalopathy / seizure'],
+    ['Series', '5 doses: 2, 4, 6, 18m + 5y booster']
+  ]},
+  dtwp2: { name: 'DTwP เข็มที่ 2', sub: 'คอตีบ-บาดทะยัก-ไอกรน', color: 'var(--infant)', detail: [
+    ['อายุ', '4 เดือน'],
+    ['Interval', 'ห่างจาก DTwP₁ อย่างน้อย 4 สัปดาห์']
+  ]},
+  dtwp3: { name: 'DTwP เข็มที่ 3', sub: 'คอตีบ-บาดทะยัก-ไอกรน', color: 'var(--infant)', detail: [
+    ['อายุ', '6 เดือน'],
+    ['Note', 'Minimum interval จาก DTwP₂ = 4 สัปดาห์']
+  ]},
+  dtwp4: { name: 'DTwP เข็มที่ 4', sub: 'กระตุ้น', color: 'var(--toddler)', detail: [
+    ['อายุ', '18 เดือน'],
+    ['Interval', 'ห่างจาก DTwP₃ ≥6 เดือน'],
+    ['Note', 'ถ้าให้ DTaP → same schedule']
+  ]},
+  dtwp5: { name: 'DTwP เข็มที่ 5', sub: 'กระตุ้นก่อนเข้าเรียน', color: 'var(--toddler)', detail: [
+    ['อายุ', '4-5 ปี (กระตุ้นก่อนเข้าเรียน)'],
+    ['Interval', 'ห่างจาก DTwP₄ ≥6 เดือน'],
+    ['Note', 'Booster สุดท้ายของ DTwP series']
+  ]},
+  hib1: { name: 'Hib เข็มที่ 1', sub: 'Haemophilus influenzae type b', color: 'var(--infant)', detail: [
+    ['อายุ', '2 เดือน'],
+    ['จำนวน', '3 primary + 1 booster (18m)'],
+    ['Catch-up', 'เริ่มช้า → ลดจำนวน doses ตามอายุ'],
+    ['Note', 'ป้องกันเยื่อหุ้มสมองอักเสบ Hib']
+  ]},
+  hib2: { name: 'Hib เข็มที่ 2', sub: 'ฮิบ', color: 'var(--infant)', detail: [
+    ['อายุ', '4 เดือน'],
+    ['Interval', 'ห่างจาก Hib₁ ≥4 สัปดาห์']
+  ]},
+  hib3: { name: 'Hib เข็มที่ 3', sub: 'ฮิบ', color: 'var(--infant)', detail: [
+    ['อายุ', '6 เดือน'],
+    ['Minimum interval', '4 สัปดาห์จากเข็มก่อน']
+  ]},
+  hib4: { name: 'Hib เข็มที่ 4 (Booster)', sub: 'กระตุ้น', color: 'var(--toddler)', detail: [
+    ['อายุ', '18 เดือน'],
+    ['Interval', 'ห่างจาก Hib₃ ≥8 สัปดาห์']
+  ]},
+  ipv1: { name: 'IPV เข็มที่ 1', sub: 'Inactivated Polio Vaccine', color: 'var(--infant)', detail: [
+    ['อายุ', '2 เดือน'],
+    ['จำนวน', '3 primary (2,4,6m) + booster 18m'],
+    ['ชนิด', 'IPV = ฉีด, OPV = กิน']
+  ]},
+  ipv2: { name: 'IPV เข็มที่ 2', sub: 'โปลิโอ (ฉีด)', color: 'var(--infant)', detail: [
+    ['อายุ', '4 เดือน'],
+    ['Interval', '≥4 สัปดาห์จาก IPV₁']
+  ]},
+  ipv3: { name: 'IPV เข็มที่ 3', sub: 'โปลิโอ (ฉีด)', color: 'var(--infant)', detail: [
+    ['อายุ', '6 เดือน'],
+    ['Interval', '≥4 สัปดาห์จาก IPV₂']
+  ]},
+  ipv4: { name: 'IPV เข็มที่ 4', sub: 'กระตุ้น', color: 'var(--toddler)', detail: [
+    ['อายุ', '18 เดือน'],
+    ['Booster', 'ห่างจาก IPV₃ ≥6 เดือน']
+  ]},
+  opv: { name: 'OPV', sub: 'Oral Polio Vaccine (ชนิดกิน)', color: 'var(--toddler)', detail: [
+    ['อายุ', '4-5 ปี'],
+    ['ชนิด', 'OPV bivalent (ชนิดกิน)'],
+    ['Booster', 'เป็น booster หลังจาก IPV series'],
+    ['Note', 'ประเทศไทยเปลี่ยนมาใช้ IPV + OPV booster']
+  ]},
+  rota1: { name: 'Rota เข็มที่ 1', sub: 'Rotavirus', color: 'var(--infant)', detail: [
+    ['อายุ', '2 เดือน'],
+    ['ชนิด', 'RV1 (Rotarix) 2 doses หรือ RV5 (RotaTeq) 3 doses'],
+    ['⚠️', 'ต้องเริ่มก่อน 8 เดือน ห้ามเริ่มเกิน!'],
+    ['วิธี', 'Oral (หยอด/ป้อน)'],
+    ['ข้อห้าม', 'SCID, GI malformation, intussusception hx']
+  ]},
+  rota2: { name: 'Rota เข็มที่ 2', sub: 'Rotavirus', color: 'var(--infant)', detail: [
+    ['อายุ', '4 เดือน'],
+    ['Interval', '≥4 สัปดาห์จาก Rota₁'],
+    ['Complete by', '8 เดือน (ห้ามเกิน)']
+  ]},
+  rota3: { name: 'Rota เข็มที่ 3', sub: 'Rotavirus (RV5 เท่านั้น)', color: 'var(--infant)', detail: [
+    ['อายุ', '6 เดือน'],
+    ['เฉพาะ', 'RV5 (RotaTeq) เท่านั้น → 3-dose series'],
+    ['RV1', 'Rotarix = 2-dose series → ไม่ต้องเข็มที่ 3']
+  ]},
+  mmr1: { name: 'MMR เข็มที่ 1', sub: 'Measles-Mumps-Rubella', color: 'var(--infant)', detail: [
+    ['อายุ', '9-12 เดือน'],
+    ['ประเภท', 'วัคซีนเชื้อเป็น'],
+    ['จำนวน', '2-3 doses: 9-12m → 18m → 6-7y'],
+    ['ให้เร็ว', 'ได้ตั้งแต่ 6m ใน outbreak / endemic area'],
+    ['⚠️', 'ถ้าให้ก่อน 12m → นับเป็น dose 0 ยังต้องให้ 2 doses หลัง 12m']
+  ]},
+  mmr2: { name: 'MMR เข็มที่ 2', sub: 'กระตุ้น', color: 'var(--toddler)', detail: [
+    ['อายุ', '18 เดือน'],
+    ['Interval', 'ห่างจาก MMR₁ ≥4 สัปดาห์']
+  ]},
+  mmr3: { name: 'MMR เข็มที่ 3', sub: 'ก่อนเข้าโรงเรียน', color: 'var(--school)', detail: [
+    ['อายุ', '6-7 ปี (ก่อนเข้า ป.1)'],
+    ['Note', 'กระตุ้นเพิ่มภูมิคุ้มกันก่อนเข้าเรียน']
+  ]},
+  je1: { name: 'JE (live) เข็มที่ 1', sub: 'Japanese Encephalitis (ชนิดมีชีวิต)', color: 'var(--infant)', detail: [
+    ['อายุ', '9-12 เดือน'],
+    ['ประเภท', 'วัคซีนเชื้อเป็น (Live attenuated)'],
+    ['จำนวน', '2 doses: 9-12m → 18m'],
+    ['พื้นที่', 'แนะนำในพื้นที่ระบาด (= ไทยส่วนใหญ่)']
+  ]},
+  je2: { name: 'JE (live) เข็มที่ 2', sub: 'ไข้สมองอักเสบ', color: 'var(--toddler)', detail: [
+    ['อายุ', '18 เดือน'],
+    ['Interval', 'ห่างจาก JE₁ ≥6 เดือน'],
+    ['JE-inactivated', 'มีชนิดเชื้อตายให้เลือก (Vero cell-derived)']
+  ]},
+  flu1: { name: 'ไข้หวัดใหญ่', sub: 'Influenza (annual)', color: 'var(--infant)', detail: [
+    ['เริ่ม', '≥6 เดือน'],
+    ['ความถี่', 'ทุกปี (annual)'],
+    ['⚠️', '<9y ได้疫苗ครั้งแรก → ต้อง 2 doses ห่าง 1 เดือน'],
+    ['Heem ต่อไป', '1 dose / ปี หลังได้รับ 2 doses แล้ว']
+  ]},
+  hpv: { name: 'HPV', sub: 'Human Papillomavirus', color: 'var(--adolescent)', detail: [
+    ['อายุ', '11-12 ปี (หญิง ป.5)'],
+    ['จำนวน', '2 doses ห่าง 6-12 เดือน'],
+    ['ชนิด', 'HPV vaccine (2v, 4v, หรือ 9v)'],
+    ['Note', 'โครงการโรงเรียนกระทรวงสาธารณสุข'],
+    ['Catch-up', 'ให้ได้ถึง 26 ปี (หญิง)']
+  ]},
+  tdap: { name: 'Tdap', sub: 'คอตีบ-บาดทะยัก-ไอกรน (acellular)', color: 'var(--adolescent)', detail: [
+    ['อายุ', '11-12 ปี'],
+    ['จำนวน', '1 dose (booster)'],
+    ['🤰', 'ให้ทุกตั้งครรภ์ที่ 27-36 wk ไม่ว่า booster ครั้งก่อนนานแค่ไหน'],
+    ['แทน', 'ใช้ DTaP/Tdap แทน DTwP ในรายที่มีข้อห้าม']
+  ]},
+  pcv: { name: 'PCV', sub: 'Pneumococcal Conjugate Vaccine', color: 'var(--supplement)', detail: [
+    ['อายุ', '2, 4, 6, 12-15 เดือน'],
+    ['ชนิด', 'PCV10 (Synflorix) หรือ PCV13 (Prevnar)'],
+    ['จำนวน', '3 primary + 1 booster'],
+    ['Catch-up', 'ถึง 59m, reduced doses ตามอายุ']
+  ]},
+  vzv: { name: 'VZV', sub: 'Varicella (อีสุกอีใส)', color: 'var(--supplement)', detail: [
+    ['อายุ', '12-15 เดือน + 4-6 ปี'],
+    ['จำนวน', '2 doses'],
+    ['Interval', '≥4 สัปดาห์ระหว่าง doses'],
+    ['ทางเลือก', 'MMRV (ProQuad) = MMR+VZV รวมเข็ม']
+  ]},
+  hav: { name: 'HAV', sub: 'Hepatitis A', color: 'var(--supplement)', detail: [
+    ['อายุ', '≥12 เดือน'],
+    ['จำนวน', '2 doses'],
+    ['Interval', '6-12 เดือน'],
+    ['ชนิด', 'Inactivated vaccine']
+  ]},
+  dengue: { name: 'Dengue vaccine', sub: 'ไข้เลือดออก', color: 'var(--supplement)', detail: [
+    ['อายุ', '9-16 ปี'],
+    ['จำนวน', '2 doses ห่าง 3 เดือน'],
+    ['⚠️⚠️⚠️', 'ห้ามใน seronegative → เสี่ยง severe dengue (ADE)'],
+    ['Note', 'ต้องมีประวัติติดเชื้อ dengue มาก่อนเท่านั้น']
+  ]},
+  ev71: { name: 'EV71', sub: 'Enterovirus 71 (มือเท้าปาก)', color: 'var(--supplement)', detail: [
+    ['อายุ', '2 เดือน – 71 เดือน'],
+    ['จำนวน', '2 doses'],
+    ['Interval', '1 เดือน'],
+    ['ป้องกัน', 'Hand-foot-mouth disease สายพันธุ์รุนแรง']
+  ]},
+  rabies: { name: 'Rabies PrEP', sub: 'ป้องกันพิษสุนัขบ้าก่อนสัมผัส', color: 'var(--supplement)', detail: [
+    ['อายุ', '≥1 ปี (กลุ่มเสี่ยง)'],
+    ['จำนวน', '2 doses (ID route)'],
+    ['Interval', '7 วัน (day 0, day 7)'],
+    ['กลุ่ม', 'เด็กที่อยู่พื้นที่เสี่ยง / เล่นกับสัตว์'],
+    ['ER Note', 'ถ้าไม่ได้รับ PrEP → ต้อง Rabies IG + vaccine หลังสัมผัส']
+  ]},
+  menb: { name: 'MenB', sub: 'Meningococcal B', color: 'var(--supplement)', detail: [
+    ['อายุ', '≥2 เดือน'],
+    ['จำนวน', '2-3 doses ขึ้นกับ brand'],
+    ['ป้องกัน', 'เยื่อหุ้มสมองอักเสบจาก Neisseria meningitidis B']
+  ]},
+  rsv: { name: 'RSV (Nirsevimab)', sub: 'Respiratory Syncytial Virus', color: 'var(--supplement)', detail: [
+    ['อายุ', '<1 ปี (high risk)'],
+    ['จำนวน', '1 dose ก่อน season'],
+    ['ชื่อการค้า', 'Beyfortus'],
+    ['กลุ่ม', 'preterm / CLD / CHD / immunodeficiency']
+  ]},
+  covid: { name: 'COVID-19', sub: 'coronavirus 2019', color: 'var(--supplement)', detail: [
+    ['อายุ', '≥6 เดือน'],
+    ['แนวทาง', 'ตามกรมควบคุมโรค + ราชวิทยาลัยกุมารแพทย์'],
+    ['ชนิด', 'mRNA / inactivated / viral vector'],
+    ['Note', 'อัปเดตตามสถานการณ์ระบาด']
+  ]}
+};
+
+function showModal(id) {
+  const d = DATA[id];
+  if (!d) return;
+  document.getElementById('modalHead').style.background = d.color;
+  document.getElementById('modalTitle').textContent = d.name;
+  document.getElementById('modalSub').textContent = d.sub;
+  let html = '';
+  d.detail.forEach(r => {
+    html += `<div class="row"><span class="label">${r[0]}</span><span class="value">${r[1]}</span></div>`;
+  });
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    const view = this.dataset.view;
+    document.querySelectorAll('.timeline, .table-view, .red-flags').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
